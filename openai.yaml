@@ -1,0 +1,49 @@
+schema_version: v1
+name_for_human: TradeCoach
+name_for_model: trade_coach
+description_for_model: |
+  Provide coaching and evaluation for options trades. This app connects to a brokerage API (e.g., Tastytrade) using user-provided API tokens to fetch current option positions and returns risk metrics and coaching advice.
+description_for_human: A simple option trading coach that evaluates your positions and provides guidance.
+auth:
+  type: none
+api:
+  base_url: http://localhost:8000
+  timeout_ms: 30000
+  forward_headers:
+    - Authorization
+    - X-Api-Key
+models:
+  - model: gpt-4
+    tools:
+      - evaluate_positions
+tools:
+  - type: function
+    function:
+      name: evaluate_positions
+      description: Evaluate option positions, compute basic risk metrics and provide coaching advice.
+      parameters:
+        type: object
+        properties:
+          positions:
+            type: array
+            description: List of option positions.
+            items:
+              type: object
+              properties:
+                symbol:
+                  type: string
+                quantity:
+                  type: number
+                price:
+                  type: number
+              required:
+                - symbol
+                - quantity
+                - price
+        required:
+          - positions
+      returns:
+        type: object
+        properties:
+          evaluation:
+            type: string
